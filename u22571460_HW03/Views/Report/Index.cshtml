@@ -1,0 +1,155 @@
+﻿@model u22571460_HW03.Models.ReportViewModel
+@{
+    ViewBag.Title = "Report";
+    var labelsJson = Newtonsoft.Json.JsonConvert.SerializeObject(Model.Labels);
+    var dataJson = Newtonsoft.Json.JsonConvert.SerializeObject(Model.Data);
+}
+
+<div class="container" style="max-width:1100px;">
+    <h2 class="mt-4 mb-3">Report</h2>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <div class="card p-4 mb-3" style="backdrop-filter: blur(8px); background: rgba(255,255,255,0.6); border-radius: 16px;">
+        <div class="mb-3">
+            <canvas id="reportChart" height="140"></canvas>
+        </div>
+
+        @using (Html.BeginForm("Save", "Report", FormMethod.Post, new { id = "saveForm" }))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="fileData" name="fileData" />
+
+            <div class="row align-items-end">
+                <div class="col-md-6 mb-2">
+                    <label for="fileName">Filename</label>
+                    <input id="fileName" name="fileName" class="form-control" placeholder="e.g. SalesByBrand_2025" />
+                </div>
+                <div class="col-md-3 mb-2">
+                    <label for="fileType">File Type</label>
+                    <select id="fileType" name="fileType" class="form-control">
+                        <option value="pdf">PDF</option>
+                        <option value="png">PNG</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <button type="submit" id="btnSave" class="btn btn-primary btn-block">Save</button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <h4 class="mb-2">Archive</h4>
+    <div class="card p-3" style="backdrop-filter: blur(8px); background: rgba(255,255,255,0.6); border-radius: 16px;">
+        @if (!Model.Archive.Any())
+        {
+            <p class="text-muted">No saved reports yet.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th class="text-right">Size (KB)</th>
+                            <th>Created</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var f in Model.Archive)
+                        {
+                            <tr>
+                                <td>@f.FileName</td>
+                                <td>@f.FileType.ToUpper()</td>
+                                <td class="text-right">@f.SizeKB</td>
+                                <td>@f.Created.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td class="text-nowrap">
+                                    <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Download","Report", new { name = f.FileName })">Download</a>
+                                    <a class="btn btn-sm btn-outline-danger" href="@Url.Action("Delete","Report", new { name = f.FileName })">Delete</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.3/Chart.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+
+<script>
+    var labels = @Html.Raw(labelsJson);
+    var values = @Html.Raw(dataJson);
+
+    var ctx = document.getElementById('reportChart').getContext('2d');
+    var chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Units Sold',
+                data: values,
+                backgroundColor: 'rgba(54, 162, 235, 0.35)',
+                borderColor: 'rgba(54, 162, 235, 1.0)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            scales: { yAxes: [{ ticks: { beginAtZero: true, precision: 0 } }] }
+        }
+    });
+
+    document.getElementById('saveForm').addEventListener('submit', function (e) {
+        var type = document.getElementById('fileType').value;
+        var hidden = document.getElementById('fileData');
+
+        if (type === 'png') {
+            hidden.value = document.getElementById('reportChart').toDataURL('image/png', 1.0);
+        } else {
+            var canvas = document.getElementById('reportChart');
+            var img = canvas.toDataURL('image/png', 1.0);
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'p', unit: 'pt', format: 'a4' });
+
+            var margin = 36;
+            var pageWidth = doc.internal.pageSize.getWidth();
+            var targetWidth = pageWidth - margin * 2;
+            var imgHeight = (canvas.height / canvas.width) * targetWidth;
+
+            doc.setFontSize(14);
+            doc.text("@Model.Title", margin, 40);
+            doc.addImage(img, 'PNG', margin, 60, targetWidth, imgHeight);
+
+            var body = [];
+            for (var i = 0; i < labels.length; i++) body.push([labels[i], values[i]]);
+            doc.autoTable({
+                head: [['Brand', 'Units']],
+                body: body,
+                startY: 70 + imgHeight,
+                styles: { halign: 'right' },
+                headStyles: { halign: 'left' },
+                columnStyles: { 0: { halign: 'left' }, 1: { halign: 'right' } }
+            });
+
+            hidden.value = doc.output('datauristring');
+        }
+    });
+</script>

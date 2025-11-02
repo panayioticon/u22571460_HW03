@@ -1,0 +1,367 @@
+﻿@model u22571460_HW03.Models.HomeViewModel
+@{
+    ViewBag.Title = "Home";
+}
+
+<div class="container">
+    <h2>Bike Store Dashboard</h2>
+    <div class="row">
+        <div class="col-lg-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header d-flex justify-content-between">
+                    <span class="fw-bold">Staff</span>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#createStaffModal">Create</button>
+                </div>
+                <div class="card-body">
+                    @if (Model.StaffCurrent != null)
+                    {
+                        <div class="mb-2">
+                            <label class="form-label">First Name</label>
+                            <input class="form-control form-control-sm" value="@Model.StaffCurrent.FirstName" disabled />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Last Name</label>
+                            <input class="form-control form-control-sm" value="@Model.StaffCurrent.LastName" disabled />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Email</label>
+                            <input class="form-control form-control-sm" value="@Model.StaffCurrent.Email" disabled />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Phone</label>
+                            <input class="form-control form-control-sm" value="@Model.StaffCurrent.Phone" disabled />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Status</label>
+                            <input class="form-control form-control-sm" value="@Model.StaffCurrent.ActiveText" disabled />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Branch (Store)</label>
+                            <input class="form-control form-control-sm" value="@Model.StaffCurrent.StoreName" disabled />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Manager</label>
+                            <input class="form-control form-control-sm" value="@Model.StaffCurrent.ManagerFullName" disabled />
+                        </div>
+                        if (Model.StaffSoldItems != null && Model.StaffSoldItems.Any())
+                        {
+                            <hr />
+                            <ul class="small mb-0">
+                                @foreach (var item in Model.StaffSoldItems)
+                                {
+                                    <li>@item</li>
+                                }
+                            </ul>
+                        }
+                    }
+                    else
+                    {
+                        <em>No staff found.</em>
+                    }
+                </div>
+
+                <div class="card-footer">
+                    <div class="btn-group">
+                        @Html.ActionLink("<<", "Index", new { staffPage = 1, custPage = Model.CustomerPage, brandId = Model.BrandId, categoryId = Model.CategoryId, productId = Model.SelectedProductId }, new { @class = "btn btn-sm btn-outline-secondary" })
+                        @Html.ActionLink("<", "Index", new { staffPage = Math.Max(1, Model.StaffPage - 1), custPage = Model.CustomerPage, brandId = Model.BrandId, categoryId = Model.CategoryId, productId = Model.SelectedProductId }, new { @class = "btn btn-sm btn-outline-secondary" })
+                        <span class="btn btn-sm btn-secondary disabled">@Model.StaffPage</span>
+                        @Html.ActionLink(">", "Index", new { staffPage = Math.Min(Model.StaffTotalPages, Model.StaffPage + 1), custPage = Model.CustomerPage, brandId = Model.BrandId, categoryId = Model.CategoryId, productId = Model.SelectedProductId }, new { @class = "btn btn-sm btn-outline-secondary" })
+                        @Html.ActionLink(">>", "Index", new { staffPage = Model.StaffTotalPages, custPage = Model.CustomerPage, brandId = Model.BrandId, categoryId = Model.CategoryId, productId = Model.SelectedProductId }, new { @class = "btn btn-sm btn-outline-secondary" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header d-flex justify-content-between">
+                    <span class="fw-bold">Customers</span>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#createCustomerModal">Create</button>
+                </div>
+                <div class="card-body">
+                    @if (Model.CustomerCurrent != null)
+                    {
+                        <div class="mb-2">
+                            <label class="form-label">First Name</label>
+                            <input class="form-control form-control-sm" value="@Model.CustomerCurrent.FirstName" disabled />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Last Name</label>
+                            <input class="form-control form-control-sm" value="@Model.CustomerCurrent.LastName" disabled />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Email</label>
+                            <input class="form-control form-control-sm" value="@Model.CustomerCurrent.Email" disabled />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Phone</label>
+                            <input class="form-control form-control-sm" value="@Model.CustomerCurrent.Phone" disabled />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Street</label>
+                            <input class="form-control form-control-sm" value="@Model.CustomerCurrent.Street" disabled />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">City</label>
+                            <input class="form-control form-control-sm" value="@Model.CustomerCurrent.City" disabled />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">State</label>
+                            <input class="form-control form-control-sm" value="@Model.CustomerCurrent.State" disabled />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Zip Code</label>
+                            <input class="form-control form-control-sm" value="@Model.CustomerCurrent.ZipCode" disabled />
+                        </div>
+                        if (Model.CustomerBoughtItems != null && Model.CustomerBoughtItems.Any())
+                        {
+                            <hr />
+                            <ul class="small mb-0">
+                                @foreach (var item in Model.CustomerBoughtItems)
+                                {
+                                    <li>@item</li>
+                                }
+                            </ul>
+                        }
+                    }
+                    else
+                    {
+                        <em>No customers found.</em>
+                    }
+                </div>
+
+                <div class="card-footer">
+                    <div class="btn-group">
+                        @Html.ActionLink("<<", "Index", new { staffPage = Model.StaffPage, custPage = 1, brandId = Model.BrandId, categoryId = Model.CategoryId, productId = Model.SelectedProductId }, new { @class = "btn btn-sm btn-outline-secondary" })
+                        @Html.ActionLink("<", "Index", new { staffPage = Model.StaffPage, custPage = Math.Max(1, Model.CustomerPage - 1), brandId = Model.BrandId, categoryId = Model.CategoryId, productId = Model.SelectedProductId }, new { @class = "btn btn-sm btn-outline-secondary" })
+                        <span class="btn btn-sm btn-secondary disabled">@Model.CustomerPage</span>
+                        @Html.ActionLink(">", "Index", new { staffPage = Model.StaffPage, custPage = Math.Min(Model.CustomerTotalPages, Model.CustomerPage + 1), brandId = Model.BrandId, categoryId = Model.CategoryId, productId = Model.SelectedProductId }, new { @class = "btn btn-sm btn-outline-secondary" })
+                        @Html.ActionLink(">>", "Index", new { staffPage = Model.StaffPage, custPage = Model.CustomerTotalPages, brandId = Model.BrandId, categoryId = Model.CategoryId, productId = Model.SelectedProductId }, new { @class = "btn btn-sm btn-outline-secondary" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header">
+                    <div class=" align-items-center gap-2">
+                        <span class="fw-bold me-auto">Product</span>
+                        @using (Html.BeginForm("Index", "Home", FormMethod.Get, new { @class = "d-flex gap-2" }))
+                        {
+                            @Html.DropDownListFor(m => m.BrandId, Model.BrandOptions, "Brand", new { @class = "form-select form-select-sm" })
+                            @Html.DropDownListFor(m => m.CategoryId, Model.CategoryOptions, "Category", new { @class = "form-select form-select-sm" })
+                            @Html.Hidden("staffPage", Model.StaffPage)
+                            @Html.Hidden("custPage", Model.CustomerPage)
+                            @Html.Hidden("productId", Model.SelectedProductId)
+                            <button class="btn btn-sm btn-secondary" type="submit">Filter</button>
+                        }
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    @using (Html.BeginForm("Index", "Home", FormMethod.Get, new { @class = "mb-3" }))
+                    {
+                        @Html.DropDownList("productId", Model.ProductOptions, "-- Select a product --", new { @class = "form-select" })
+                        @Html.Hidden("brandId", Model.BrandId)
+                        @Html.Hidden("categoryId", Model.CategoryId)
+                        @Html.Hidden("staffPage", Model.StaffPage)
+                        @Html.Hidden("custPage", Model.CustomerPage)
+                        <div class="mt-2">
+                            <button class="btn btn-sm btn-primary" type="submit">Load Product</button>
+                        </div>
+                    }
+
+                    @if (Model.ProductCurrent != null)
+                    {
+                        <div class="mb-2">
+                            <label class="form-label">Name</label>
+                            <input class="form-control form-control-sm" value="@Model.ProductCurrent.ProductName" disabled />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Brand</label>
+                            <input class="form-control form-control-sm" value="@Model.ProductCurrent.BrandName" disabled />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Category</label>
+                            <input class="form-control form-control-sm" value="@Model.ProductCurrent.CategoryName" disabled />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Model Year</label>
+                            <input class="form-control form-control-sm" value="@Model.ProductCurrent.ModelYear" disabled />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">List Price</label>
+                            <input class="form-control form-control-sm" value="@Model.ProductCurrent.ListPrice.ToString("C")" disabled />
+                        </div>
+                        <div class="text-center mt-3">
+                            <img src="@Url.Content(u22571460_HW03.Helpers.ImageHelper.GetBrandImage(Model.ProductCurrent.BrandName))"
+                                 alt="@Model.ProductCurrent.ProductName"
+                                 loading="lazy" />
+                        </div>
+
+                    }
+                    else
+                    {
+                        <em>No product selected.</em>
+                    }
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section modals {
+
+    <div class="modal fade" id="createStaffModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                @using (Html.BeginForm("CreateStaff", "Home", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="modal-header">
+                        <h5 class="modal-title">Create Staff</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                        <div class="mb-2">
+                            @Html.LabelFor(m => m.NewStaff.first_name)
+                            @Html.TextBoxFor(m => m.NewStaff.first_name, new { @class = "form-control", required = "required" })
+                            @Html.ValidationMessageFor(m => m.NewStaff.first_name, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-2">
+                            @Html.LabelFor(m => m.NewStaff.last_name)
+                            @Html.TextBoxFor(m => m.NewStaff.last_name, new { @class = "form-control", required = "required" })
+                            @Html.ValidationMessageFor(m => m.NewStaff.last_name, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-2">
+                            @Html.LabelFor(m => m.NewStaff.email)
+                            @Html.TextBoxFor(m => m.NewStaff.email, new { @class = "form-control", type = "email" })
+                            @Html.ValidationMessageFor(m => m.NewStaff.email, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-2">
+                            @Html.LabelFor(m => m.NewStaff.phone)
+                            @Html.TextBoxFor(m => m.NewStaff.phone, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.NewStaff.phone, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-2">
+                            @Html.LabelFor(m => m.NewStaff.active, "Active Status")
+                            @Html.DropDownListFor(
+                                m => m.NewStaff.active,
+                                new SelectList(new[] {
+                                    new { Value = (byte)1, Text = "Active" },
+                                    new { Value = (byte)0, Text = "Inactive" }
+                                }, "Value", "Text", Model.NewStaff.active),
+                                new { @class = "form-select" }
+                            )
+                            @Html.ValidationMessageFor(m => m.NewStaff.active, "", new { @class = "text-danger" })
+                            
+                        </div>
+
+                        <div class="mb-2">
+                            @Html.Label("Store")
+                            @Html.DropDownListFor(m => m.NewStaff.store_id, Model.StoreOptions, "-- select store --", new { @class = "form-select" })
+                            @Html.ValidationMessageFor(m => m.NewStaff.store_id, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-2">
+                            @Html.LabelFor(m => m.NewStaff.manager_id, "Manager Id")
+                            @Html.TextBoxFor(m => m.NewStaff.manager_id, new { @class = "form-control", type = "number", min = "0" })
+                            @Html.ValidationMessageFor(m => m.NewStaff.manager_id, "", new { @class = "text-danger" })
+                        </div>
+
+                        @Html.Hidden("staffPage", Model.StaffPage)
+                        @Html.Hidden("custPage", Model.CustomerPage)
+                        @Html.Hidden("brandId", Model.BrandId)
+                        @Html.Hidden("categoryId", Model.CategoryId)
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-primary" type="submit">Save</button>
+                        <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="createCustomerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                @using (Html.BeginForm("CreateCustomer", "Home", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="modal-header">
+                        <h5 class="modal-title">Create Customer</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                        <div class="mb-2">
+                            @Html.LabelFor(m => m.NewCustomer.first_name)
+                            @Html.TextBoxFor(m => m.NewCustomer.first_name, new { @class = "form-control", required = "required" })
+                            @Html.ValidationMessageFor(m => m.NewCustomer.first_name, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-2">
+                            @Html.LabelFor(m => m.NewCustomer.last_name)
+                            @Html.TextBoxFor(m => m.NewCustomer.last_name, new { @class = "form-control", required = "required" })
+                            @Html.ValidationMessageFor(m => m.NewCustomer.last_name, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-2">
+                            @Html.LabelFor(m => m.NewCustomer.email)
+                            @Html.TextBoxFor(m => m.NewCustomer.email, new { @class = "form-control", type = "email" })
+                            @Html.ValidationMessageFor(m => m.NewCustomer.email, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-2">
+                            @Html.LabelFor(m => m.NewCustomer.phone)
+                            @Html.TextBoxFor(m => m.NewCustomer.phone, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.NewCustomer.phone, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="mb-2">
+                            @Html.LabelFor(m => m.NewCustomer.street)
+                            @Html.TextBoxFor(m => m.NewCustomer.street, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.NewCustomer.street, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-2">
+                                @Html.LabelFor(m => m.NewCustomer.city)
+                                @Html.TextBoxFor(m => m.NewCustomer.city, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.NewCustomer.city, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                @Html.LabelFor(m => m.NewCustomer.state)
+                                @Html.TextBoxFor(m => m.NewCustomer.state, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.NewCustomer.state, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                @Html.LabelFor(m => m.NewCustomer.zip_code)
+                                @Html.TextBoxFor(m => m.NewCustomer.zip_code, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.NewCustomer.zip_code, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+
+
+                        @Html.Hidden("staffPage", Model.StaffPage)
+                        @Html.Hidden("custPage", Model.CustomerPage)
+                        @Html.Hidden("brandId", Model.BrandId)
+                        @Html.Hidden("categoryId", Model.CategoryId)
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-primary" type="submit">Save</button>
+                        <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
